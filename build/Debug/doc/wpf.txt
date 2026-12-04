@@ -1,0 +1,404 @@
+================================================================================
+SPIS TREŚCI
+================================================================================
+1. STRUKTURA PROJEKTU I PODSTAWOWE POJĘCIA
+2. KONTENERY UKŁADU (LAYOUT) - ROZMIESZCZANIE ELEMENTÓW
+3. KONTROLKI INTERFEJSU - WŁAŚCIWOŚCI W XAML I OBSŁUGA W C#
+4. ZDARZENIA (EVENTS) I KOMUNIKATY (MESSAGEBOX, DIALOGI)
+5. STYLE, ZASOBY (RESOURCES) I SZABLONY (TEMPLATES)
+6. POWIĄZANIE DANYCH (DATA BINDING) I KOLEKCJE
+7. GOTOWE SZABLONY KODU C# NA EGZAMIN (KOPIUJ-WKLEJ / DO ZERKANIA)
+================================================================================
+1. STRUKTURA PROJEKTU I PODSTAWOWE POJĘCIA
+================================================================================
+
+* WPF (Windows Presentation Foundation):
+  Framework do tworzenia aplikacji okienkowych (desktopowych) wyłącznie dla systemu Windows.
+  Renderuje grafikę wektorowo (niezależnie od rozdzielczości ekranu / DPI) i korzysta
+  z akceleracji sprzętowej karty graficznej (GPU).
+
+* XAML (Extensible Application Markup Language):
+  Język znaczników oparty na XML, służący do deklaratywnego opisu wyglądu okna,
+  układu kontrolek, stylów i zasobów. Plik: MainWindow.xaml.
+
+* Code-Behind (kod za stroną):
+  Plik w języku C# powiązany z plikiem XAML (np. MainWindow.xaml.cs). Zawiera logikę
+  aplikacji i obsługę zdarzeń (np. kliknięcia przycisków).
+  - Połączenie plików zapewnia atrybut x:Class="NazwaProjektu.MainWindow" w XAML.
+  - W konstruktorze klasy C# musi być wywołana metoda InitializeComponent(); - ładuje
+    ona wygląd z XAML i łączy go z kodem C#.
+
+* Drzewo elementów (Element Tree):
+  Hierarchia zagnieżdżonych znaczników XML w pliku XAML (np. Window -> Grid -> StackPanel -> Button).
+
+* Właściwość dołączona (Attached Property):
+  Właściwość definiowana przez kontrolkę nadrzędną (np. kontener układu), którą ustawia się
+  na kontrolce podrzędnej, np. Grid.Row="1", Grid.Column="0", DockPanel.Dock="Top".
+
+* Właściwość zależności (Dependency Property):
+  Specjalny typ właściwości w WPF, który umożliwia działanie mechanizmów takich jak
+  Data Binding (powiązania danych), style, wyzwalacze (Triggers) oraz animacje.
+
+================================================================================
+2. KONTENERY UKŁADU (LAYOUT) - ROZMIESZCZANIE ELEMENTÓW
+================================================================================
+
+A. GRID (Siatka - najważniejszy kontener na egzaminie)
+   Dzieli obszar na wiersze i kolumny (numerowane od 0!).
+   Jednostki rozmiaru:
+   - "100"  -> sztywna wartość w pikselach (niezależnych od urządzenia: 1/96 cala)
+   - "Auto" -> dopasowuje wysokość/szerokość dokładnie do zawartości kontrolki
+   - "*"    -> zajmuje całą pozostałą dostępną przestrzeń (np. 1* i 2* dzieli w proporcji 1:2)
+
+   Przykład XAML:
+   <Grid Margin="10">
+       <Grid.RowDefinitions>
+           <RowDefinition Height="Auto" />
+           <RowDefinition Height="*" />
+       </Grid.RowDefinitions>
+       <Grid.ColumnDefinitions>
+           <ColumnDefinition Width="150" />
+           <ColumnDefinition Width="*" />
+       </Grid.ColumnDefinitions>
+
+       <!-- Umieszczenie w 2. wierszu (indeks 1) i 1. kolumnie (indeks 0) -->
+       <Button Grid.Row="1" Grid.Column="0" Content="Kliknij" />
+       <!-- Scalanie komórek: Grid.ColumnSpan="2" lub Grid.RowSpan="2" -->
+   </Grid>
+
+B. STACKPANEL (Panel stosu)
+   Układa kontrolki jedna za drugą w jednej linii.
+   - Orientation="Vertical"   -> jedna pod drugą (domyślne)
+   - Orientation="Horizontal" -> jedna obok drugiej (od lewej do prawej)
+
+   Przykład XAML:
+   <StackPanel Orientation="Horizontal" Margin="5">
+       <Button Content="Zapisz" Margin="0,0,10,0" />
+       <Button Content="Anuluj" />
+   </StackPanel>
+
+C. DOCKPANEL (Panel dokowania)
+   Przykleja kontrolki do krawędzi okna. Ostatni element domyślnie wypełnia środek
+   (chyba że ustawisz LastChildFill="False").
+   Wartości DockPanel.Dock: "Top", "Bottom", "Left", "Right".
+
+   Przykład XAML:
+   <DockPanel>
+       <Menu DockPanel.Dock="Top">...</Menu>
+       <StatusBar DockPanel.Dock="Bottom">...</StatusBar>
+       <TextBox /> <!-- Wypełnia resztę okna -->
+   </DockPanel>
+
+D. WRAPPANEL (Panel zawijania)
+   Układa elementy obok siebie i automatycznie przenosi je do nowego wiersza/kolumny,
+   gdy zabraknie miejsca w oknie.
+
+E. CANVAS (Płótno)
+   Pozycjonowanie absolutne (ręczne) za pomocą współrzędnych:
+   Canvas.Left="20" Canvas.Top="50". Rzadko używane do formularzy, częściej do rysowania.
+
+================================================================================
+3. KONTROLKI INTERFEJSU - WŁAŚCIWOŚCI W XAML I OBSŁUGA W C#
+================================================================================
+
+WSPÓLNE ATRYBUTY WSZYSTKICH KONTROLEK W XAML:
+* x:Name="nazwaKontrolki" -> identyfikator niezbędny do odwołania się w C#
+* Width="120" Height="30" -> wymiary kontrolki
+* Margin="10"             -> margines zewnętrzny (wszystkie strony po 10)
+* Margin="5,10,5,10"      -> margines zewnętrzny: Lewy, Górny, Prawy, Dolny (zgodnie z ruchem wskazówek zegara od lewej!)
+* Padding="5"             -> margines wewnętrzny (odstęp tekstu od ramki kontrolki)
+* HorizontalAlignment     -> wyrównanie w poziomie: "Left", "Center", "Right", "Stretch"
+* VerticalAlignment       -> wyrównanie w pionie: "Top", "Center", "Bottom", "Stretch"
+* Background="LightBlue"  -> kolor tła (nazwa koloru lub kod HEX np. "#FF0055")
+* Foreground="White"      -> kolor czcionki / tekstu
+* FontSize="14"           -> rozmiar czcionki
+* FontWeight="Bold"       -> pogrubienie czcionki ("Normal", "Bold")
+* IsEnabled="False"       -> zablokowanie kontrolki (wyszarzenie)
+* Visibility="Collapsed"  -> ukrycie kontrolki ("Visible", "Hidden" - zajmuje miejsce, "Collapsed" - nie zajmuje miejsca)
+
+--------------------------------------------------------------------------------
+SZCZEGÓŁOWY OPIS KONTROLEK (XAML + C#):
+--------------------------------------------------------------------------------
+
+1. LABEL (Etykieta) i TEXTBLOCK (Blok tekstu)
+   - Label służy głównie jako opis pola formularza. Zawartość w atrybucie Content.
+   - TextBlock służy do wyświetlania dłuższego tekstu (obsługuje zawijanie TextWrapping="Wrap").
+   XAML:
+   <Label Content="Podaj imię:" />
+   <TextBlock x:Name="txtWynik" Text="Tekst początkowy" TextWrapping="Wrap" />
+   C#:
+   txtWynik.Text = "Nowy wynik: " + liczba.ToString();
+
+2. TEXTBOX (Pole tekstowe do wpisywania)
+   XAML:
+   <TextBox x:Name="txtImie" Width="200" Height="25" />
+   C#:
+   string wpisanyTekst = txtImie.Text;       // Odczyt tekstu
+   txtImie.Text = "";                        // Ustawienie tekstu
+   txtImie.Clear();                          // Wyczyszczenie pola
+
+3. PASSWORDBOX (Pole na hasło - maskuje znaki)
+   XAML:
+   <PasswordBox x:Name="pwdHaslo" PasswordChar="*" />
+   C#:
+   string haslo = pwdHaslo.Password;         // UWAGA: Właściwość nazywa się .Password, a nie .Text!
+
+4. BUTTON (Przycisk)
+   XAML:
+   <Button x:Name="btnOblicz" Content="Oblicz" Click="btnOblicz_Click" />
+   C#:
+   private void btnOblicz_Click(object sender, RoutedEventArgs e)
+   {
+       // Kod wykonywany po kliknięciu
+   }
+
+5. CHECKBOX (Pole wyboru - wielokrotny wybór)
+   XAML:
+   <CheckBox x:Name="chkZgoda" Content="Akceptuję regulamin" IsChecked="True" />
+   C#:
+   // IsChecked jest typu bool? (nullable bool), dlatego sprawdzamy == true:
+   if (chkZgoda.IsChecked == true)
+   {
+       // Zaznaczone
+   }
+
+6. RADIOBUTTON (Przycisk opcji - jednokrotny wybór w grupie)
+   Aby pogrupować przyciski (np. dwie niezależne grupy opcji w jednym oknie), użyj GroupName.
+   XAML:
+   <RadioButton x:Name="rbKobieta" Content="Kobieta" GroupName="Plec" IsChecked="True" />
+   <RadioButton x:Name="rbMezczyzna" Content="Mężczyzna" GroupName="Plec" />
+   C#:
+   if (rbKobieta.IsChecked == true) { ... }
+
+7. COMBOBOX (Lista rozwijana)
+   XAML:
+   <ComboBox x:Name="cmbMiasto" SelectedIndex="0">
+       <ComboBoxItem Content="Warszawa" />
+       <ComboBoxItem Content="Kraków" />
+       <ComboBoxItem Content="Gdańsk" />
+   </ComboBox>
+   C#:
+   // Jeśli elementy dodano w XAML jako ComboBoxItem:
+   string wybrane = (cmbMiasto.SelectedItem as ComboBoxItem)?.Content.ToString();
+   // Lub po prostu tekst (najbezpieczniej):
+   string tekst = cmbMiasto.Text;
+   // Indeks wybranego elementu (liczony od 0, -1 oznacza brak wyboru):
+   int indeks = cmbMiasto.SelectedIndex;
+   // Dodawanie elementów w C#:
+   cmbMiasto.Items.Add("Poznań");
+
+8. LISTBOX (Lista widoczna na ekranie)
+   XAML:
+   <ListBox x:Name="lstZadania" Height="150" />
+   C#:
+   lstZadania.Items.Add("Nowy element");           // Dodanie elementu
+   lstZadania.Items.Remove(lstZadania.SelectedItem); // Usunięcie zaznaczonego
+   lstZadania.Items.Clear();                       // Wyczyszczenie całej listy
+   int ile = lstZadania.Items.Count;               // Liczba elementów
+   if (lstZadania.SelectedIndex != -1)             // Sprawdzenie, czy coś jest zaznaczone
+   {
+       string zaznaczony = lstZadania.SelectedItem.ToString();
+   }
+
+9. SLIDER (Suwak wartości liczbowych)
+   XAML:
+   <Slider x:Name="sldWartosc" Minimum="0" Maximum="100" Value="50"
+           TickFrequency="1" IsSnapToTickEnabled="True"
+           ValueChanged="sldWartosc_ValueChanged" />
+   C#:
+   double aktualnaWartosc = sldWartosc.Value;
+   // W zdarzeniu ValueChanged warto sprawdzić, czy kontrolka tekstu już istnieje (bo zdarzenie
+   // odpala się czasem przy starcie okna przed załadowaniem reszty kontrolek!):
+   private void sldWartosc_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+   {
+       if (txtWartosc != null)
+           txtWartosc.Text = ((int)sldWartosc.Value).ToString();
+   }
+
+10. IMAGE (Wyświetlanie obrazów)
+    Obrazek dodany do projektu powinien mieć we właściwościach (Build Action) ustawione "Resource".
+    XAML:
+    <Image x:Name="imgZdjecie" Source="obrazek.png" Stretch="Uniform" />
+    (Stretch: "Uniform" - zachowuje proporcje, "Fill" - rozciąga, "None" - oryginalny rozmiar)
+    C# (zmiana obrazka w trakcie działania programu):
+    imgZdjecie.Source = new BitmapImage(new Uri("nowy_obrazek.png", UriKind.Relative));
+
+================================================================================
+4. ZDARZENIA (EVENTS) I KOMUNIKATY (MESSAGEBOX, DIALOGI)
+================================================================================
+
+NAJPOPULARNIEJSZE ZDARZENIA W XAML:
+* Click="..."            -> kliknięcie przycisku (Button, CheckBox, RadioButton)
+* TextChanged="..."      -> zmiana tekstu w TextBox podczas pisania
+* SelectionChanged="..." -> zmiana zaznaczenia w ListBox lub ComboBox
+* ValueChanged="..."     -> przesunięcie suwaka Slider
+* Loaded="..."           -> załadowanie okna lub kontrolki (dobre miejsce na kod startowy)
+
+MESSAGEBOX (Okno komunikatu - bardzo częste na egzaminie!):
+Wymaga przestrzeni nazw: using System.Windows;
+
+* Prosty komunikat:
+  MessageBox.Show("Dane zostały zapisane.");
+
+* Komunikat z tytułem, przyciskami i ikoną:
+  MessageBox.Show("Niepoprawne dane!", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+
+* Pytanie Tak / Nie z obsługą odpowiedzi użytkownika:
+  MessageBoxResult wynik = MessageBox.Show(
+      "Czy na pewno chcesz usunąć element?",
+      "Potwierdzenie",
+      MessageBoxButton.YesNo,
+      MessageBoxImage.Question);
+
+  if (wynik == MessageBoxResult.Yes)
+  {
+      // Użytkownik kliknął TAK
+  }
+
+OKNA DIALOGOWE PLIKÓW (OpenFileDialog / SaveFileDialog):
+Wymaga przestrzeni nazw: using Microsoft.Win32;
+
+OpenFileDialog oknoOtwierania = new OpenFileDialog();
+oknoOtwierania.Filter = "Pliki tekstowe (*.txt)|*.txt|Wszystkie pliki (*.*)|*.*";
+if (oknoOtwierania.ShowDialog() == true)
+{
+    string sciezka = oknoOtwierania.FileName;
+    // np. string zawartosc = System.IO.File.ReadAllText(sciezka);
+}
+
+OTWIERANIE DRUGIEGO OKNA W WPF:
+Okno2 drugieOkno = new Okno2();
+drugieOkno.Show();       // Otwiera okno niemodalne (można klikać w oba okna)
+drugieOkno.ShowDialog(); // Otwiera okno modalne (blokuje główne okno do czasu zamknięcia)
+
+================================================================================
+5. STYLE, ZASOBY (RESOURCES) I SZABLONY (TEMPLATES)
+================================================================================
+
+ZASOBY (Window.Resources lub App.Resources):
+Pozwalają zapisać kolor, czcionkę lub styl w jednym miejscu i używać ich w wielu kontrolkach.
+
+<Window.Resources>
+    <!-- Definicja koloru -->
+    <SolidColorBrush x:Key="MojKolorTla" Color="Orange" />
+
+    <!-- Definicja stylu dla WSZYSTKICH przycisków w oknie (brak x:Key) -->
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="SteelBlue" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Margin" Value="5" />
+    </Style>
+
+    <!-- Definicja stylu nazwanego (z x:Key - trzeba go ręcznie przypisać) -->
+    <Style x:Key="PrzyciskAlarmowy" TargetType="Button">
+        <Setter Property="Background" Value="Red" />
+    </Style>
+</Window.Resources>
+
+Użycie w XAML:
+<Button Content="Zwykły przycisk" /> <!-- Dostanie styl automatycznie -->
+<Button Content="Usuń" Style="{StaticResource PrzyciskAlarmowy}" />
+<Label Content="Etykieta" Background="{StaticResource MojKolorTla}" />
+
+SZABLONY (ważne rozróżnienie na część teoretyczną egzaminu!):
+* ControlTemplate -> zmienia całkowicie wygląd zewnętrzny samej kontrolki (np. robi z
+  prostokątnego Buttona okrągły przycisk), nie zmieniając jej działania (zdarzenia Click).
+* DataTemplate    -> określa sposób prezentacji danych wewnątrz kontrolki (np. jak ma
+  wyglądać pojedynczy wiersz obiektu w ListBox lub ComboBox).
+
+================================================================================
+6. POWIĄZANIE DANYCH (DATA BINDING) I KOLEKCJE
+================================================================================
+
+DATA BINDING:
+Łączy właściwość kontrolki (cel) z właściwością obiektu w kodzie C# (źródło) lub z inną kontrolką.
+
+* Powiązanie z inną kontrolką (np. Slider steruje tekstem w TextBlock bez pisania kodu C#):
+  <Slider x:Name="suwak" Minimum="0" Maximum="100" />
+  <TextBlock Text="{Binding ElementName=suwak, Path=Value}" />
+
+* Powiązanie z klasą C# (DataContext):
+  W C#:
+  public class Osoba { public string Imie { get; set; } }
+  // W konstruktorze okna:
+  this.DataContext = new Osoba { Imie = "Jan" };
+
+  W XAML:
+  <TextBox Text="{Binding Path=Imie}" />
+
+* ObservableCollection<T> (zamiast zwykłej List<T>):
+  Wymaga: using System.Collections.ObjectModel;
+  Jeśli podepniesz ObservableCollection pod ListBox.ItemsSource, każde dodanie (.Add)
+  lub usunięcie (.Remove) elementu w kodzie C# AUTOMATYCZNIE odświeży widok na ekranie!
+
+================================================================================
+7. GOTOWE SZABLONY KODU C# NA EGZAMIN (KOPIUJ-WKLEJ / DO ZERKANIA)
+================================================================================
+
+--- SZABLON 1: Bezpieczne pobieranie liczb z TextBox i walidacja ---
+if (int.TryParse(txtLiczba.Text, out int liczba))
+{
+    // Udało się zamienić tekst na int, można liczyć
+    int wynik = liczba * 2;
+    lblWynik.Content = "Wynik: " + wynik;
+}
+else
+{
+    MessageBox.Show("Wprowadź poprawną liczbę całkowitą!", "Błąd danych");
+}
+
+--- SZABLON 2: Sprawdzanie pustych pól tekstowych ---
+if (string.IsNullOrWhiteSpace(txtImie.Text) || string.IsNullOrWhiteSpace(txtNazwisko.Text))
+{
+    MessageBox.Show("Wypełnij wszystkie wymagane pola!");
+    return; // Przerywa dalsze wykonywanie metody
+}
+
+--- SZABLON 3: Dodawanie elementu z TextBox do ListBox (bez duplikatów) ---
+string nowyElement = txtNazwa.Text.Trim();
+if (!string.IsNullOrEmpty(nowyElement) && !lstElementy.Items.Contains(nowyElement))
+{
+    lstElementy.Items.Add(nowyElement);
+    txtNazwa.Clear();
+}
+
+--- SZABLON 4: Generowanie losowego hasła (klasyczne zadanie z INF.04!) ---
+private string GenerujHaslo(int dlugosc, bool maleLitery, bool wielkieLitery, bool cyfry, bool znakiSpecjalne)
+{
+    string zestawZnakow = "";
+    if (maleLitery) zestawZnakow += "abcdefghijklmnopqrstuvwxyz";
+    if (wielkieLitery) zestawZnakow += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (cyfry) zestawZnakow += "0123456789";
+    if (znakiSpecjalne) zestawZnakow += "!@#$%^&*()_+-=";
+
+    if (string.IsNullOrEmpty(zestawZnakow))
+        return "";
+
+    Random losuj = new Random();
+    char[] haslo = new char[dlugosc];
+
+    for (int i = 0; i < dlugosc; i++)
+    {
+        int indeks = losuj.Next(zestawZnakow.Length);
+        haslo[i] = zestawZnakow[indeks];
+    }
+
+    return new string(haslo);
+}
+
+--- SZABLON 5: Zapis i odczyt pliku tekstowego (using System.IO;) ---
+// Zapis tablicy lub listy linii do pliku:
+File.WriteAllLines("dane.txt", lstElementy.Items.Cast<string>());
+
+// Odczyt linii z pliku do ListBox:
+if (File.Exists("dane.txt"))
+{
+    string[] linie = File.ReadAllLines("dane.txt");
+    lstElementy.Items.Clear();
+    foreach (string linia in linie)
+    {
+        lstElementy.Items.Add(linia);
+    }
+}
+================================================================================

@@ -1,0 +1,287 @@
+================================================================================
+KOMPLETNA ŚCIĄGAWKA EGZAMINACYJNA INF.04: ANGULAR (TYPESCRIPT + HTML + CLI)
+Wersja do szybkiego podglądu: komendy terminala, pętle, formularze, zdarzenia
+================================================================================
+
+1. KOMENDY TERMINALA (ANGULAR CLI) - OD ZERA DO URUCHOMIENIA
+--------------------------------------------------------------------------------
+A. Tworzenie nowego projektu:
+   ng new nazwa-projektu
+   (Pytania kreatora: CSS -> Enter, SSR/SSG -> No / N)
+
+   Jeśli egzamin wymaga starej struktury z AppModule (zamiast Standalone):
+   ng new nazwa-projektu --no-standalone
+
+B. Wejście do folderu projektu (BARDZO WAŻNE przed kolejnymi komendami!):
+   cd nazwa-projektu
+
+C. Generowanie elementów (komponenty, serwisy, interfejsy, klasy):
+   ng generate component nazwa-komponentu      (skrót: ng g c nazwa-komponentu)
+   ng generate interface nazwa-interfejsu    (skrót: ng g i nazwa-interfejsu)
+   ng generate class nazwa-klasy             (skrót: ng g cl nazwa-klasy)
+   ng generate service nazwa-serwisu         (skrót: ng g s nazwa-serwisu)
+
+   Wskazówka: Aby nie generować plików testowych .spec.ts, dodaj flagę --skip-tests:
+   ng g c kursy --skip-tests
+
+D. Instalacja Bootstrapa (bardzo częsty wymóg w arkuszach INF.04!):
+   npm install bootstrap
+   Następnie otwórz plik angular.json, znajdź tablicę "styles" i dopisz ścieżkę:
+   "styles": [
+     "node_modules/bootstrap/dist/css/bootstrap.min.css",
+     "src/styles.css"
+   ]
+   (Po zmianie w angular.json zrestartuj serwer ng serve!)
+
+E. Uruchomienie serwera deweloperskiego:
+   ng serve --open       (skrót: ng s -o  -> kompiluje i otwiera przeglądarkę na localhost:4200)
+
+2. STRUKTURA PLIKÓW W ANGULARZE
+--------------------------------------------------------------------------------
+- src/app/app.component.ts       -> Logika głównego komponentu (klasa TypeScript).
+- src/app/app.component.html     -> Szablon widoku HTML.
+- src/app/app.component.css      -> Style lokalne tylko dla tego komponentu.
+- src/app/app.config.ts          -> Konfiguracja aplikacji (w trybie Standalone).
+- src/app/app.module.ts          -> Główny moduł (w trybie --no-standalone).
+- src/styles.css                 -> Style globalne dla całej aplikacji.
+
+WAŻNE: Konfiguracja formularzy (FormsModule) do używania [(ngModel)]!
+1) Jeśli projekt jest STANDALONE (domyślny w nowych wersjach Angulara):
+   W pliku app.component.ts zaimportuj FormsModule w dekoratorze @Component:
+   ```typescript
+   import { Component } from '@angular/core';
+   import { FormsModule } from '@angular/forms';
+
+   @Component({
+     selector: 'app-root',
+     standalone: true,
+     imports: [FormsModule], // <--- TUTAJ DODAJEMY FormsModule!
+     templateUrl: './app.component.html',
+     styleUrl: './app.component.css'
+   })
+   ```
+2) Jeśli projekt ma plik app.module.ts (--no-standalone):
+   W pliku app.module.ts dodaj FormsModule do tablicy imports: [BrowserModule, FormsModule].
+--------------------------------------------------------------------------------
+3. INTERFEJSY I MODELE DANYCH (TYPESCRIPT)
+--------------------------------------------------------------------------------
+Po wygenerowaniu interfejsu komendą: ng g i kurs (utworzy plik kurs.ts):
+```typescript
+export interface Kurs {
+  id: number;
+  nazwa: string;
+  kategoria: string;
+  liczbaMiejsc: number;
+  aktywny?: boolean; // znak '?' oznacza pole opcjonalne
+}
+```
+Użycie interfejsu w komponencie (app.component.ts):
+```typescript
+import { Kurs } from './kurs';
+
+export class AppComponent {
+  kursy: Kurs[] = [
+    { id: 1, nazwa: 'Programowanie w C#', kategoria: 'Programowanie', liczbaMiejsc: 15 },
+    { id: 2, nazwa: 'Angular dla początkujących', kategoria: 'Web', liczbaMiejsc: 10 },
+    { id: 3, nazwa: 'Bazy danych SQL', kategoria: 'Bazy danych', liczbaMiejsc: 8 }
+  ];
+}
+```
+--------------------------------------------------------------------------------
+4. WIĄZANIE DANYCH I POBIERANIE WARTOŚCI Z FORMULARZY (HTML <-> TS)
+--------------------------------------------------------------------------------
+A. Interpolacja {{ }} (wyświetlanie zmiennych z TS w HTML):
+   <h1>{{ tytulAplikacji }}</h1>
+   <p>Liczba kursów: {{ kursy.length }}</p>
+
+B. Property Binding [ ] (ustawianie atrybutów HTML z poziomu TS):
+   <img [src]="sciezkaDoObrazu" [alt]="opisObrazu" class="img-fluid">
+   <button [disabled]="czyZablokowany" class="btn btn-primary">Wyślij</button>
+
+C. Event Binding ( ) (reakcja na zdarzenia użytkownika):
+   <button (click)="dodajKurs()">Dodaj</button>
+   <button (click)="usunKurs(i)">Usuń</button>
+   <input (input)="onZmianaTekstu($event)">
+   <select (change)="onWyborKategorii($event)">
+
+D. Two-Way Data Binding [(ngModel)] (dwukierunkowe pobieranie wartości z pól):
+   Wymaga zaimportowanego FormsModule!
+   ```html
+   <!-- Pole tekstowe -->
+   <input type="text" [(ngModel)]="imieINazwisko" name="imie" class="form-control">
+   <p>Wpisano: {{ imieINazwisko }}</p>
+
+   <!-- Pole liczbowe -->
+   <input type="number" [(ngModel)]="numerKursu" name="nrKursu" class="form-control">
+
+   <!-- Lista rozwijana (select) -->
+   <select [(ngModel)]="wybranaKategoria" name="kategoria" class="form-select">
+     <option value="wszystkie">Wszystkie</option>
+     <option value="Programowanie">Programowanie</option>
+     <option value="Web">Web</option>
+   </select>
+
+   <!-- Pole wyboru (checkbox) -->
+   <input type="checkbox" [(ngModel)]="czyAkceptuje" name="regulamin" class="form-check-input">
+   ```
+
+E. Alternatywne pobieranie wartości przez zmienną szablonu (#nazwa) bez ngModel:
+   ```html
+   <input #poleTekstowe type="text" class="form-control">
+   <button (click)="pobierzTekst(poleTekstowe.value)">Pobierz</button>
+   ```
+   W TS:
+   ```typescript
+   pobierzTekst(wartosc: string): void {
+     console.log(wartosc);
+   }
+   ```
+
+F. Obsługa formularza <form (ngSubmit)="...">:
+   ```html
+   <form (ngSubmit)="zapiszFormularz()">
+     <div class="mb-3">
+       <label class="form-label">Imię i nazwisko:</label>
+       <input type="text" [(ngModel)]="imie" name="imie" class="form-control" required>
+     </div>
+     <div class="mb-3">
+       <label class="form-label">Numer kursu:</label>
+       <input type="number" [(ngModel)]="nrKursu" name="nrKursu" class="form-control" required>
+     </div>
+     <button type="submit" class="btn btn-primary">Zapisz do kursu</button>
+   </form>
+   ```
+--------------------------------------------------------------------------------
+5. PĘTLE I INSTRUKCJE WARUNKOWE W HTML
+--------------------------------------------------------------------------------
+Angular posiada dwie składnie: nową (od Angular 17+: @for, @if) oraz klasyczną (*ngFor, *ngIf).
+Na egzaminie działają obie (nowa nie wymaga dodatkowych importów w komponentach Standalone!).
+
+A. NOWA SKŁADNIA (zalecana w Angular 17 / 18 / 19+):
+   1) Pętla @for:
+   ```html
+   <ol>
+     @for (kurs of kursy; track kurs.id; let i = $index) {
+       <li>
+         {{ i + 1 }}. {{ kurs.nazwa }} (miejsc: {{ kurs.liczbaMiejsc }})
+         <button (click)="zapiszSie(kurs)" class="btn btn-sm btn-success">Zapisz się</button>
+       </li>
+     } @empty {
+       <p>Brak dostępnych kursów.</p>
+     }
+   </ol>
+   ```
+   Zmienne dostępne wewnątrz @for:
+   - $index (numer elementu od 0)
+   - $count (liczba wszystkich elementów)
+   - $first / $last (czy pierwszy / ostatni element - boolean)
+   - $even / $odd (czy parzysty / nieparzysty indeks)
+
+   2) Warunek @if / @else:
+   ```html
+   @if (kursy.length > 0) {
+     <p>Dostępna liczba kursów: {{ kursy.length }}</p>
+   } @else {
+     <p class="text-danger">Lista kursów jest pusta!</p>
+   }
+   ```
+
+B. KLASYCZNA SKŁADNIA STRUKTURALNA (*ngFor oraz *ngIf):
+   (W trybie Standalone wymaga dodania CommonModule do imports: [FormsModule, CommonModule])
+   1) Pętla *ngFor:
+   ```html
+   <ul>
+     <li *ngFor="let kurs of kursy; let i = index">
+       {{ i + 1 }}. {{ kurs.nazwa }} - {{ kurs.kategoria }}
+     </li>
+   </ul>
+   ```
+   2) Warunek *ngIf:
+   ```html
+   <div *ngIf="komunikat !== ''" class="alert alert-info">
+     {{ komunikat }}
+   </div>
+   ```
+--------------------------------------------------------------------------------
+6. KOMPLETNY SZABLON KOMPONENTU EGZAMINACYJNEGO (APP.COMPONENT.TS)
+--------------------------------------------------------------------------------
+Typowe zadanie INF.04: wyświetlenie listy kursów, formularz zapisu (imię + numer kursu),
+walidacja poprawności numeru, wypisanie danych w konsoli i zmniejszenie liczby miejsc.
+
+```typescript
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+export interface Kurs {
+  id: number;
+  nazwa: string;
+  miejsca: number;
+}
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.css'
+})
+export class AppComponent {
+  kursy: Kurs[] = [
+    { id: 1, nazwa: 'Programowanie w C#', miejsca: 10 },
+    { id: 2, nazwa: 'Angular dla początkujących', miejsca: 5 },
+    { id: 3, nazwa: 'Kurs Django', miejsca: 0 }
+  ];
+
+  imieNazwisko: string = '';
+  numerKursu: number | null = null;
+
+  zapiszNaKurs(): void {
+    // 1. Walidacja pustego pola imienia
+    if (this.imieNazwisko.trim() === '') {
+      console.log('Błąd: Nie podano imienia i nazwiska');
+      return;
+    }
+
+    // 2. Sprawdzenie, czy podany numer kursu istnieje (indeksowanie od 1 dla użytkownika)
+    if (this.numerKursu === null || this.numerKursu < 1 || this.numerKursu > this.kursy.length) {
+      console.log('Nieprawidłowy numer kursu');
+      return;
+    }
+
+    // 3. Pobranie wybranego kursu (indeks w tablicy to numerKursu - 1)
+    const wybranyKurs = this.kursy[this.numerKursu - 1];
+
+    // 4. Wypisanie wymaganych informacji w konsoli przeglądarki (F12)
+    console.log(this.imieNazwisko);
+    console.log(wybranyKurs.nazwa);
+
+    // 5. Opcjonalna modyfikacja danych (np. zmniejszenie liczby miejsc)
+    if (wybranyKurs.miejsca > 0) {
+      wybranyKurs.miejsca--;
+    }
+
+    // 6. Wyczyszczenie formularza
+    this.imieNazwisko = '';
+    this.numerKursu = null;
+  }
+
+  // Dodatkowa metoda: filtrowanie tablicy w TypeScript
+  pobierzDostepneKursy(): Kurs[] {
+    return this.kursy.filter(k => k.miejsca > 0);
+  }
+}
+```
+--------------------------------------------------------------------------------
+7. NAJCZĘSTSZE KLASY BOOTSTRAP 5 PRZYDATNE W HTML NA EGZAMINIE
+--------------------------------------------------------------------------------
+- Kontener główny:      <div class="container mt-4"> ... </div>
+- Przyciski:            <button class="btn btn-primary">Niebieski</button>
+                        <button class="btn btn-success">Zielony</button>
+                        <button class="btn btn-danger">Czerwony</button>
+- Pola formularza:      <input class="form-control">
+                        <select class="form-select">
+                        <label class="form-label">
+- Marginesy i odstępy:  mt-3 (margin-top), mb-3 (margin-bottom), p-3 (padding)
+- Obrazy:               <img class="img-fluid rounded" ...>
+- Tabele:               <table class="table table-striped table-bordered">
+================================================================================

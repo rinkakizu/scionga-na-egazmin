@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/HARDPC/Desktop/siconga/build/cmake_install.cmake",
+		"C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/cmake_install.cmake",
+		"C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/examples/cmake_install.cmake",
+		"C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/doc/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

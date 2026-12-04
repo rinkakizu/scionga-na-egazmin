@@ -1,0 +1,15 @@
+C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/app.dir
+C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/PACKAGE.dir
+C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/INSTALL.dir
+C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/ZERO_CHECK.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/screen.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/dom.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/component.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/PACKAGE.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/INSTALL.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/CMakeFiles/ALL_BUILD.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/examples/CMakeFiles/PACKAGE.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/examples/CMakeFiles/INSTALL.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/doc/CMakeFiles/PACKAGE.dir
+C:/Users/HARDPC/Desktop/siconga/build/thirdparty/FTXUI-7.0.3/doc/CMakeFiles/INSTALL.dir

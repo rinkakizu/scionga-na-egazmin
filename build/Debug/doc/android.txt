@@ -1,0 +1,299 @@
+================================================================================
+SPIS TREŚCI
+================================================================================
+1. STRUKTURA PROJEKTU I PODSTAWOWE PLIKI
+2. POWIĄZANIE XML Z KODEM KOTLIN (findViewById vs ViewBinding)
+3. KONTENERY UKŁADU (LAYOUTY W XML)
+4. NAJWAŻNIEJSZE KONTROLKI (WIDOKI) - XML I KOTLIN
+5. KOMUNIKATY (TOAST ORAZ ALERTDIALOG)
+6. PODSTAWY JĘZYKA KOTLIN (PRZYDATNE W LOGICE EKRANU)
+7. NAWIGACJA MIĘDZY EKRANAMI (INTENT)
+================================================================================
+--------------------------------------------------------------------------------
+1. STRUKTURA PROJEKTU I PODSTAWOWE PLIKI
+--------------------------------------------------------------------------------
+- app/src/main/java/<pakiet>/MainActivity.kt
+  Główny plik z logiką ekranu w języku Kotlin (odpowiednik code-behind).
+- app/src/main/res/layout/activity_main.xml
+  Plik definiujący wygląd interfejsu użytkownika (widoki, kontenery układu).
+- app/src/main/res/drawable/
+  Folder na obrazy/grafiki (np. obraz1.png -> w XML: @drawable/obraz1, w Kotlin: R.drawable.obraz1).
+- app/src/main/res/values/strings.xml, colors.xml
+  Zasoby tekstowe i kolorystyczne aplikacji.
+- app/build.gradle.kts (Module :app)
+  Plik konfiguracyjny modułu (tu włącza się np. ViewBinding).
+
+WAŻNE: Wybór szablonu na egzaminie:
+Przy tworzeniu projektu w Android Studio wybierz "Empty Views Activity" (XML + Kotlin),
+a NIE "Empty Activity" (Jetpack Compose) - chyba że arkusz wyraźnie wskazuje Compose!
+--------------------------------------------------------------------------------
+2. POWIĄZANIE XML Z KODEM KOTLIN (findViewById vs ViewBinding)
+--------------------------------------------------------------------------------
+Metoda 1: Klasyczna findViewById (zawsze działa bez dodatkowej konfiguracji):
+```kotlin
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val btnZatwierdz = findViewById<Button>(R.id.btnZatwierdz)
+        val etImie = findViewById<EditText>(R.id.etImie)
+        val tvWynik = findViewById<TextView>(R.id.tvWynik)
+    }
+}
+```
+
+Metoda 2: ViewBinding (w build.gradle.kts w sekcji android { ... } dodaj: buildFeatures { viewBinding = true }):
+```kotlin
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.btnZatwierdz.setOnClickListener {
+            val tekst = binding.etImie.text.toString()
+            binding.tvWynik.text = tekst
+        }
+    }
+}
+```
+--------------------------------------------------------------------------------
+3. KONTENERY UKŁADU (LAYOUTY W XML)
+--------------------------------------------------------------------------------
+A. LinearLayout (najczęstszy na INF.04 - układa elementy w pionie lub poziomie)
+```xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <!-- Elementy wewnątrz układają się jeden pod drugim -->
+</LinearLayout>
+```
+Kluczowe atrybuty LinearLayout:
+- android:orientation="vertical" (pionowo) lub "horizontal" (poziomo)
+- android:gravity="center" (wyrównanie zawartości wewnątrz kontenera)
+- android:layout_weight="1" (proporcjonalny podział wolnego miejsca między dzieci)
+
+B. ConstraintLayout (pozycjonowanie względem krawędzi i innych widoków)
+Wymaga przypięcia każdej kontrolki z minimum dwóch stron (np. góra i lewa):
+```xml
+<TextView
+    android:id="@+id/tvTytul"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Tytuł"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintEnd_toEndOf="parent" />
+```
+
+C. ScrollView (przewijanie ekranu, gdy elementy nie mieszczą się na małym ekranie)
+Może zawierać TYLKO JEDEN element podrzędny (zazwyczaj LinearLayout):
+```xml
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <!-- Wiele kontrolek -->
+    </LinearLayout>
+</ScrollView>
+```
+--------------------------------------------------------------------------------
+4. NAJWAŻNIEJSZE KONTROLKI (WIDOKI) - XML I KOTLIN
+--------------------------------------------------------------------------------
+Wspólne atrybuty w XML:
+- android:id="@+id/nazwaKontrolki"
+- android:layout_width="match_parent" (cała szerokość) | "wrap_content" (dopasuj do treści) | "200dp"
+- android:layout_height="wrap_content" | "match_parent" | "50dp"
+- android:margin="10dp" (lub marginTop, marginBottom, marginStart, marginEnd)
+- android:padding="12dp" (margines wewnętrzny)
+- android:background="#3F51B5" (kolor tła w formacie HEX)
+- android:textColor="#FFFFFF" (kolor tekstu)
+- android:textSize="18sp" (rozmiar czcionki zawsze w jednostkach sp!)
+
+1) TextView (etykieta tekstowa)
+   XML:
+   <TextView android:id="@+id/tvInfo" android:layout_width="wrap_content"
+             android:layout_height="wrap_content" android:text="Tekst startowy" android:textSize="20sp" />
+   Kotlin:
+   tvInfo.text = "Nowy tekst"
+   val aktualny = tvInfo.text.toString()
+
+2) EditText (pole do wpisywania tekstu / liczb / hasła)
+   XML:
+   <EditText android:id="@+id/etEmail" android:layout_width="match_parent"
+             android:layout_height="wrap_content" android:hint="Podaj e-mail"
+             android:inputType="textEmailAddress" />
+   Przydatne wartości inputType:
+   - "text" (zwykły tekst)
+   - "textPassword" (ukryte znaki hasła)
+   - "number" (tylko liczby całkowite)
+   - "numberDecimal" (liczby z ułamkiem)
+   - "phone" (numer telefonu)
+   Kotlin:
+   val tekst = etEmail.text.toString()
+   etEmail.text.clear() // lub etEmail.setText("")
+
+3) Button (przycisk)
+   XML:
+   <Button android:id="@+id/btnOblicz" android:layout_width="match_parent"
+           android:layout_height="wrap_content" android:text="ZATWIERDŹ" />
+   Kotlin:
+   btnOblicz.setOnClickListener {
+       // Kod wykonywany po kliknięciu
+   }
+
+4) CheckBox (pole wielokrotnego wyboru)
+   XML:
+   <CheckBox android:id="@+id/cbRegulamin" android:layout_width="wrap_content"
+             android:layout_height="wrap_content" android:text="Akceptuję regulamin" />
+   Kotlin:
+   val czyZaznaczony: Boolean = cbRegulamin.isChecked
+   cbRegulamin.setOnCheckedChangeListener { _, isChecked ->
+       if (isChecked) { /* zaznaczono */ }
+   }
+
+5) RadioGroup i RadioButton (wybór jednej opcji z grupy)
+   XML:
+   <RadioGroup android:id="@+id/rgPlec" android:layout_width="match_parent"
+               android:layout_height="wrap_content" android:orientation="horizontal">
+       <RadioButton android:id="@+id/rbKobieta" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="Kobieta" android:checked="true" />
+       <RadioButton android:id="@+id/rbMezczyzna" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="Mężczyzna" />
+   </RadioGroup>
+   Kotlin:
+   if (rbKobieta.isChecked) { ... }
+   // Lub przez RadioGroup:
+   val wybraneId = rgPlec.checkedRadioButtonId
+   if (wybraneId != -1) {
+       val wybranyRadio = findViewById<RadioButton>(wybraneId)
+       val tekstOpcji = wybranyRadio.text.toString()
+   }
+
+6) Switch (przełącznik dwustanowy)
+   XML:
+   <Switch android:id="@+id/swTryb" android:layout_width="wrap_content"
+           android:layout_height="wrap_content" android:text="Tryb nocny" />
+   Kotlin:
+   val stan = swTryb.isChecked
+
+7) SeekBar (suwak - odpowiednik Slidera z WPF)
+   XML:
+   <SeekBar android:id="@+id/sbRozmiar" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:max="40" android:progress="14" />
+   Kotlin:
+   sbRozmiar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+       override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+           tvRozmiar.text = "Rozmiar: $progress"
+           tvPodglad.textSize = progress.toFloat()
+       }
+       override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+       override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+   })
+
+8) ImageView (wyświetlanie obrazów)
+   XML:
+   <ImageView android:id="@+id/ivZdjecie" android:layout_width="200dp"
+              android:layout_height="200dp" android:src="@drawable/pies"
+              android:scaleType="centerCrop" android:contentDescription="Opis obrazka" />
+   Kotlin:
+   ivZdjecie.setImageResource(R.drawable.kot)
+
+9) ListView (prosta lista elementów - bardzo częsta na INF.04!)
+   XML:
+   <ListView android:id="@+id/lvElementy" android:layout_width="match_parent"
+             android:layout_height="wrap_content" />
+   Kotlin (pełna obsługa dodawania i klikania elementu):
+   val listaElementow = mutableListOf("Zakupy: chleb, masło", "Pranie", "Nauka do INF.04")
+   val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, listaElementow)
+   lvElementy.adapter = adapter
+
+   // Dodanie nowego elementu i odświeżenie widoku:
+   btnDodaj.setOnClickListener {
+       val nowy = etZadanie.text.toString()
+       if (nowy.isNotBlank()) {
+           listaElementow.add(nowy)
+           adapter.notifyDataSetChanged() // KLUCZOWE: odświeża ListView!
+           etZadanie.text.clear()
+       }
+   }
+
+   // Kliknięcie elementu na liście:
+   lvElementy.setOnItemClickListener { _, _, position, _ ->
+       val kliknietyTekst = listaElementow[position]
+       Toast.makeText(this, "Wybrano: $kliknietyTekst", Toast.LENGTH_SHORT).show()
+   }
+--------------------------------------------------------------------------------
+5. KOMUNIKATY (TOAST ORAZ ALERTDIALOG)
+--------------------------------------------------------------------------------
+A. Toast (krótki dymek u dołu ekranu):
+```kotlin
+Toast.makeText(this, "Zapisano pomyślnie!", Toast.LENGTH_SHORT).show()
+```
+
+B. AlertDialog (okno dialogowe z przyciskami Tak/Nie):
+```kotlin
+AlertDialog.Builder(this)
+    .setTitle("Potwierdzenie")
+    .setMessage("Czy na pewno chcesz usunąć wpis?")
+    .setPositiveButton("Tak") { _, _ ->
+        // Akcja po kliknięciu Tak
+    }
+    .setNegativeButton("Nie", null)
+    .show()
+```
+--------------------------------------------------------------------------------
+6. PODSTAWY JĘZYKA KOTLIN (PRZYDATNE W LOGICE EKRANU)
+--------------------------------------------------------------------------------
+- Zmienne:
+  val stala = 10          // odpowiednik const/readonly (nie można zmienić)
+  var zmienna = "Tekst"   // zwykła zmienna (można nadpisać)
+- Bezpieczne parsowanie na liczby (odpowiednik TryParse w C#):
+  val liczbaInt = etLiczba.text.toString().toIntOrNull()
+  val liczbaDouble = etCena.text.toString().toDoubleOrNull()
+  if (liczbaInt == null) {
+      Toast.makeText(this, "Wpisz poprawną liczbę!", Toast.LENGTH_SHORT).show()
+      return@setOnClickListener
+  }
+- Sprawdzanie tekstu:
+  tekst.isEmpty()         // true jeśli długość == 0
+  tekst.isBlank()         // true jeśli pusty lub same spacje
+  tekst.contains("@")     // true jeśli zawiera znak '@'
+- Pętle i losowanie:
+  for (i in 0 until 5) { ... }      // 0, 1, 2, 3, 4
+  for (i in 1..6) { ... }           // 1, 2, 3, 4, 5, 6
+  val losowa = (1..6).random()      // losuje liczbę całkowitą z zakresu 1..6
+- Instrukcja when (odpowiednik switch w C#):
+  val ocenaTekst = when (ocena) {
+      5 -> "Bardzo dobry"
+      4 -> "Dobry"
+      else -> "Inna"
+  }
+--------------------------------------------------------------------------------
+7. NAWIGACJA MIĘDZY EKRANAMI (INTENT)
+--------------------------------------------------------------------------------
+Otwarcie drugiej aktywności (DrugaActivity) i przekazanie danych:
+```kotlin
+val intent = Intent(this, DrugaActivity::class.java)
+intent.putExtra("KLUCZ_IMIE", "Jan")
+intent.putExtra("KLUCZ_WIEK", 20)
+startActivity(intent)
+```
+Odbiór danych w DrugaActivity (w metodzie onCreate):
+```kotlin
+val imie = intent.getStringExtra("KLUCZ_IMIE") ?: "Brak danych"
+val wiek = intent.getIntExtra("KLUCZ_WIEK", 0)
+```
+Zamknięcie bieżącego ekranu (powrót):
+```kotlin
+finish()
+```
+================================================================================
