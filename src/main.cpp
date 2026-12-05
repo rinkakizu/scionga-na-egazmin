@@ -280,9 +280,18 @@ int main(int argc, char* argv[]) {
     aktualna_linia = -1;
     obszar_przewijany->TakeFocus();
   };
+auto wykonaj_szukanie_enter = [&] {
+    doc.pop_back();
+    linie_pliku = szukaj(doc, folder_aplikacji);
+    dokument_zmieniony = true;
+    pozycja = 0;
 
+    wyniki.clear();
+    aktualna_linia = -1;
+    obszar_przewijany->TakeFocus();
+  };
   InputOption opcje_input;
-  opcje_input.on_enter = wykonaj_szukanie;
+  opcje_input.on_enter = wykonaj_szukanie_enter;
 
   Component input = Input(&doc, "Wpisz nazwę działu...", opcje_input);
   Component button = Button("szukaj", wykonaj_szukanie);

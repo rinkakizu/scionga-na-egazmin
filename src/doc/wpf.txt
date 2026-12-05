@@ -8,6 +8,9 @@ SPIS TREŚCI
 5. STYLE, ZASOBY (RESOURCES) I SZABLONY (TEMPLATES)
 6. POWIĄZANIE DANYCH (DATA BINDING) I KOLEKCJE
 7. GOTOWE SZABLONY KODU C# NA EGZAMIN (KOPIUJ-WKLEJ / DO ZERKANIA)
+
+
+
 ================================================================================
 1. STRUKTURA PROJEKTU I PODSTAWOWE POJĘCIA
 ================================================================================
