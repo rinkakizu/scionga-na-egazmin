@@ -1,0 +1,526 @@
+================================================================================
+SPIS TREŚCI
+================================================================================
+1. STRUKTURA PROGRAMU I WEJŚCIE / WYJŚCIE (CONSOLE)
+2. INSTRUKCJE STERUJĄCE I PĘTLE
+3. OPERACJE NA TEKŚCIE (STRING I CHAR)
+4. TABLICE, LISTY I LOSOWANIE LICZB (RANDOM)
+5. PROGRAMOWANIE OBIEKTOWE (KLASY, KONSTRUKTORY, DZIEDZICZENIE)
+6. OPERACJE NA PLIKACH TEKSTOWYCH (SYSTEM.IO)
+7. KLASYCZNE ALGORYTMY EGZAMINACYJNE (GOTOWE FUNKCJE W C#)
+8. PRZYDATNE METODY LINQ (SZYBKIE OPERACJE NA KOLEKCJACH)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. STRUKTURA PROGRAMU I WEJŚCIE / WYJŚCIE (CONSOLE)
+--------------------------------------------------------------------------------
+W nowszych wersjach .NET (od .NET 6+) można pisać kod bezpośrednio (instrukcje
+najwyższego poziomu), ale na egzaminie INF.04 bardzo często wymagana jest pełna
+struktura klas i metod (szczególnie gdy oceniane są konkretne metody).
+
+Klasyczna struktura programu:
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace EgzaminInf04
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Witaj na egzaminie!");
+        }
+    }
+}
+
+Podstawowe operacje na konsoli:
+- Console.WriteLine("tekst");   -> wypisuje tekst i przechodzi do nowej linii
+- Console.Write("tekst");       -> wypisuje tekst bez nowej linii
+- string s = Console.ReadLine();-> wczytuje całą linię tekstu od użytkownika
+- Console.ReadKey();            -> czeka na naciśnięcie dowolnego klawisza
+- Console.Clear();              -> czyści ekran konsoli
+
+Interpolacja ciągów (najwygodniejsze formatowanie):
+string imie = "Jan";
+int wiek = 19;
+Console.WriteLine($"Użytkownik: {imie}, wiek: {wiek} lat.");
+
+Bezpieczna konwersja tekstu na liczby:
+// Metoda Parse (rzuci wyjątek przy błędnych danych):
+int a = int.Parse(Console.ReadLine());
+double b = double.Parse(Console.ReadLine());
+
+// Metoda TryParse (zalecana na egzaminie - nie wywala programu):
+Console.Write("Podaj liczbę: ");
+if (int.TryParse(Console.ReadLine(), out int liczba))
+{
+    Console.WriteLine($"Podano poprawną liczbę: {liczba}");
+}
+else
+{
+    Console.WriteLine("Błąd! To nie jest liczba całkowita.");
+}
+
+--------------------------------------------------------------------------------
+2. INSTRUKCJE STERUJĄCE I PĘTLE
+--------------------------------------------------------------------------------
+Instrukcja warunkowa if-else:
+if (x > 0)
+{
+    Console.WriteLine("Dodatnia");
+}
+else if (x < 0)
+{
+    Console.WriteLine("Ujemna");
+}
+else
+{
+    Console.WriteLine("Zero");
+}
+
+Instrukcja wyboru switch:
+switch (wybor)
+{
+    case 1:
+        Console.WriteLine("Opcja 1");
+        break;
+    case 2:
+        Console.WriteLine("Opcja 2");
+        break;
+    default:
+        Console.WriteLine("Nieznana opcja");
+        break;
+}
+
+Pętla for (gdy znamy liczbę powtórzeń lub potrzebujemy indeksu):
+for (int i = 0; i < 10; i++)
+{
+    Console.Write(i + " ");
+}
+
+Pętla while (warunek sprawdzany na początku):
+while (warunek)
+{
+    // kod wykonywany dopóki warunek == true
+}
+
+Pętla do-while (wykona się minimum 1 raz - świetna do menu i walidacji):
+int n;
+do
+{
+    Console.Write("Podaj liczbę większą od 0: ");
+} while (!int.TryParse(Console.ReadLine(), out n) || n <= 0);
+
+Pętla foreach (iteracja po tablicach, listach, znakach w stringu):
+foreach (int element in tablica)
+{
+    Console.WriteLine(element);
+}
+
+--------------------------------------------------------------------------------
+3. OPERACJE NA TEKŚCIE (STRING I CHAR)
+--------------------------------------------------------------------------------
+Właściwości i metody klasy string:
+- tekst.Length                  -> długość napisu (liczba znaków)
+- tekst[i]                      -> dostęp do pojedynczego znaku (typ char)
+- tekst.ToUpper()               -> zamiana na WIELKIE LITERY
+- tekst.ToLower()               -> zamiana na małe litery
+- tekst.Trim()                  -> usuwa białe znaki z początku i końca
+- tekst.Contains("abc")         -> zwraca true, jeśli zawiera podciąg
+- tekst.StartsWith("A")         -> czy zaczyna się od "A"
+- tekst.EndsWith(".txt")        -> czy kończy się na ".txt"
+- tekst.Substring(start, dlug)  -> wycina fragment tekstu
+- tekst.Replace("stary", "nowy")-> zamienia fragmenty tekstu
+- tekst.IndexOf('a')            -> indeks pierwszego wystąpienia (-1 jeśli brak)
+- string.IsNullOrWhiteSpace(s)  -> true, jeśli pusty, null lub same spacje
+
+Dzielenie i łączenie tekstów (kluczowe przy plikach CSV/TXT):
+string linia = "Jan;Kowalski;25";
+string[] dane = linia.Split(';'); // dane[0]="Jan", dane[1]="Kowalski", dane[2]="25"
+
+string polaczone = string.Join(", ", dane); // "Jan, Kowalski, 25"
+
+Przydatne metody klasy char (analiza pojedynczych znaków):
+- char.IsDigit(znak)            -> czy jest cyfrą (0-9)
+- char.IsLetter(znak)           -> czy jest literą
+- char.IsUpper(znak)            -> czy jest wielką literą
+- char.IsLower(znak)           -> czy jest małą literą
+- char.IsWhiteSpace(znak)       -> czy jest spacją/tabulatorem
+
+Szybkie budowanie długich napisów w pętli (StringBuilder):
+using System.Text;
+StringBuilder sb = new StringBuilder();
+sb.Append("Pierwsza część ");
+sb.AppendLine("i koniec linii.");
+string wynik = sb.ToString();
+
+--------------------------------------------------------------------------------
+4. TABLICE, LISTY I LOSOWANIE LICZB (RANDOM)
+--------------------------------------------------------------------------------
+Tablica jednowymiarowa:
+int[] tab = new int[5];                 // pusta tablica 5-elementowa (same zera)
+int[] liczby = { 10, 20, 30, 40, 50 };  // tablica z wartościami
+int dlugosc = liczby.Length;            // rozmiar tablicy
+Array.Sort(liczby);                     // sortowanie rosnąco w miejscu
+Array.Reverse(liczby);                  // odwrócenie kolejności
+
+Tablica dwuwymiarowa (macierz):
+int[,] macierz = new int[3, 4];         // 3 wiersze, 4 kolumny
+int wiersze = macierz.GetLength(0);     // liczba wierszy (3)
+int kolumny = macierz.GetLength(1);     // liczba kolumn (4)
+
+Lista dynamiczna List<T> (wymaga: using System.Collections.Generic;):
+List<string> imiona = new List<string>();
+imiona.Add("Anna");                     // dodanie na koniec
+imiona.Insert(0, "Piotr");              // wstawienie na konkretny indeks
+imiona.Remove("Anna");                  // usunięcie po wartości
+imiona.RemoveAt(0);                     // usunięcie po indeksie
+bool czyJest = imiona.Contains("Anna"); // sprawdzenie obecności
+int ile = imiona.Count;                 // liczba elementów
+imiona.Sort();                          // sortowanie listy
+imiona.Clear();                         // wyczyszczenie listy
+
+Generowanie liczb pseudolosowych (Random):
+Random rnd = new Random();
+int los1 = rnd.Next();                  // nieujemna liczba całkowita
+int los2 = rnd.Next(10);                // od 0 do 9 (10 wyłączone!)
+int kostka = rnd.Next(1, 7);            // od 1 do 6 (7 wyłączone!)
+double ulamek = rnd.NextDouble();       // od 0.0 do 1.0
+
+--------------------------------------------------------------------------------
+5. PROGRAMOWANIE OBIEKTOWE (KLASY, KONSTRUKTORY, DZIEDZICZENIE)
+--------------------------------------------------------------------------------
+Na egzaminie INF.04 często trzeba stworzyć klasę z polami prywatnymi/chronionymi,
+konstruktorami (bezparametrowym i parametrowym) oraz metodami.
+
+Przykład kompletnej klasy zgodnej z wymaganiami CKE:
+class Osoba
+{
+    // Pola prywatne (hermetyzacja)
+    private int id;
+    private string imie;
+
+    // Pole statyczne (wspólne dla wszystkich obiektów klasy)
+    public static int LicznikInstancji = 0;
+
+    // Właściwości (Properties)
+    public int Id
+    {
+        get { return id; }
+        set { id = value; }
+    }
+
+    // Właściwość skrócona (auto-property)
+    public string Nazwisko { get; set; }
+
+    // Konstruktor bezparametrowy
+    public Osoba()
+    {
+        id = 0;
+        imie = "";
+        Nazwisko = "";
+        LicznikInstancji++;
+    }
+
+    // Konstruktor parametrowy
+    public Osoba(int id, string imie, string nazwisko)
+    {
+        this.id = id;
+        this.imie = imie;
+        this.Nazwisko = nazwisko;
+        LicznikInstancji++;
+    }
+
+    // Konstruktor kopiujący (częsty na INF.04!)
+    public Osoba(Osoba innaOsoba)
+    {
+        this.id = innaOsoba.id;
+        this.imie = innaOsoba.imie;
+        this.Nazwisko = innaOsoba.Nazwisko;
+        LicznikInstancji++;
+    }
+
+    // Metoda klasy
+    public void WypiszDane(string argument)
+    {
+        if (string.IsNullOrEmpty(imie))
+        {
+            Console.WriteLine("Brak danych");
+        }
+        else
+        {
+            Console.WriteLine($"Cześć {argument}, mam na imię {imie}");
+        }
+    }
+}
+
+Dziedziczenie i polimorfizm:
+class Zwierze
+{
+    protected string nazwa; // dostępne w klasie bazowej i pochodnych
+    public virtual void DajGlos() { Console.WriteLine("..."); }
+}
+
+class Pies : Zwierze
+{
+    public Pies(string nazwa) { this.nazwa = nazwa; }
+    public override void DajGlos() { Console.WriteLine("Hau!"); }
+}
+
+--------------------------------------------------------------------------------
+6. OPERACJE NA PLIKACH TEKSTOWYCH (SYSTEM.IO)
+--------------------------------------------------------------------------------
+Wymaga: using System.IO;
+
+Sprawdzenie czy plik istnieje:
+string sciezka = "dane.txt";
+if (File.Exists(sciezka))
+{
+    // plik istnieje
+}
+
+Odczyt pliku (najprostsze metody):
+// 1. Cały plik do jednego stringa:
+string calyTekst = File.ReadAllText(sciezka);
+
+// 2. Wszystkie linie do tablicy stringów (NAJCZĘSTSZE NA EGZAMINIE):
+string[] linie = File.ReadAllLines(sciezka);
+foreach (string linia in linie)
+{
+    Console.WriteLine(linia);
+}
+
+Zapis do pliku:
+// 1. Zapis całego tekstu (nadpisuje plik, jeśli istnieje):
+File.WriteAllText("wynik.txt", "Nowa zawartość pliku");
+
+// 2. Zapis tablicy lub listy linii (nadpisuje plik):
+List<string> doZapisu = new List<string> { "Linia 1", "Linia 2" };
+File.WriteAllLines("wynik.txt", doZapisu);
+
+// 3. Dopisywanie na końcu istniejącego pliku (nie kasuje starej treści):
+File.AppendAllText("wynik.txt", "Dopisana linia
+");
+
+Odczyt / zapis strumieniowy (dla dużych plików lub pełnej kontroli):
+using (StreamReader sr = new StreamReader("dane.txt"))
+{
+    string linia;
+    while ((linia = sr.ReadLine()) != null)
+    {
+        Console.WriteLine(linia);
+    }
+}
+
+using (StreamWriter sw = new StreamWriter("wynik.txt", append: false))
+{
+    sw.WriteLine("Zapisana linia");
+}
+
+--------------------------------------------------------------------------------
+7. KLASYCZNE ALGORYTMY EGZAMINACYJNE (GOTOWE FUNKCJE W C#)
+--------------------------------------------------------------------------------
+
+A) NWD (Największy Wspólny Dzielnik - algorytm Euklidesa):
+static int NWD(int a, int b)
+{
+    while (b != 0)
+    {
+        int reszta = a % b;
+        a = b;
+        b = reszta;
+    }
+    return a;
+}
+
+B) Sprawdzanie czy liczba jest pierwsza:
+static bool CzyPierwsza(int n)
+{
+    if (n < 2) return false;
+    for (int i = 2; i * i <= n; i++)
+    {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+
+C) Sito Eratostenesa (znajdowanie liczb pierwszych w przedziale 2..n):
+static void SitoEratostenesa(int n)
+{
+    bool[] czyPierwsza = new bool[n + 1];
+    for (int i = 2; i <= n; i++) czyPierwsza[i] = true;
+
+    for (int i = 2; i * i <= n; i++)
+    {
+        if (czyPierwsza[i])
+        {
+            for (int j = i * i; j <= n; j += i)
+            {
+                czyPierwsza[j] = false;
+            }
+        }
+    }
+
+    for (int i = 2; i <= n; i++)
+    {
+        if (czyPierwsza[i]) Console.Write(i + " ");
+    }
+}
+
+D) Sortowanie bąbelkowe (Bubble Sort):
+static void SortowanieBabelkowe(int[] tab)
+{
+    int n = tab.Length;
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = 0; j < n - 1 - i; j++)
+        {
+            if (tab[j] > tab[j + 1])
+            {
+                int temp = tab[j];
+                tab[j] = tab[j + 1];
+                tab[j + 1] = temp;
+            }
+        }
+    }
+}
+
+E) Sortowanie przez wybieranie (Selection Sort - częste na INF.04!):
+static void SortowaniePrzezWybieranie(int[] tab)
+{
+    int n = tab.Length;
+    for (int i = 0; i < n - 1; i++)
+    {
+        int minIndex = i;
+        for (int j = i + 1; j < n; j++)
+        {
+            if (tab[j] < tab[minIndex])
+            {
+                minIndex = j;
+            }
+        }
+        int temp = tab[i];
+        tab[i] = tab[minIndex];
+        tab[minIndex] = temp;
+    }
+}
+
+F) Wyszukiwanie z wartownikiem (Sentinel Search - klasyk z arkuszy INF.04!):
+// Zwraca indeks pierwszego wystąpienia szukanej wartości lub -1 (gdy indeks == n)
+static int SzukajZWartownikiem(int[] tablicaBezWartownika, int szukana)
+{
+    int n = tablicaBezWartownika.Length;
+    int[] tab = new int[n + 1];
+    for (int i = 0; i < n; i++) tab[i] = tablicaBezWartownika[i];
+    
+    tab[n] = szukana; // wstawienie wartownika na koniec
+
+    int indeks = 0;
+    while (tab[indeks] != szukana)
+    {
+        indeks++;
+    }
+
+    if (indeks == n) return -1; // znaleziono dopiero wartownika -> brak w tablicy
+    return indeks;
+}
+
+G) Wyszukiwanie binarne (Binary Search - wymaga posortowanej tablicy):
+static int WyszukiwanieBinarne(int[] tab, int szukana)
+{
+    int lewy = 0;
+    int prawy = tab.Length - 1;
+
+    while (lewy <= prawy)
+    {
+        int srodek = (lewy + prawy) / 2;
+        if (tab[srodek] == szukana) return srodek;
+        if (tab[srodek] < szukana) lewy = srodek + 1;
+        else prawy = srodek - 1;
+    }
+    return -1; // nie znaleziono
+}
+
+H) Szyfr Cezara (przesunięcie liter w alfabecie):
+static string SzyfrCezara(string tekst, int klucz)
+{
+    char[] wynik = new char[tekst.Length];
+    klucz = klucz % 26; // zabezpieczenie przed kluczem > 26
+
+    for (int i = 0; i < tekst.Length; i++)
+    {
+        char znak = tekst[i];
+        if (znak >= 'a' && znak <= 'z')
+        {
+            int przesuniety = znak + klucz;
+            if (przesuniety > 'z') przesuniety -= 26;
+            if (przesuniety < 'a') przesuniety += 26;
+            wynik[i] = (char)przesuniety;
+        }
+        else if (znak >= 'A' && znak <= 'Z')
+        {
+            int przesuniety = znak + klucz;
+            if (przesuniety > 'Z') przesuniety -= 26;
+            if (przesuniety < 'A') przesuniety += 26;
+            wynik[i] = (char)przesuniety;
+        }
+        else
+        {
+            wynik[i] = znak; // spacje i inne znaki bez zmian
+        }
+    }
+    return new string(wynik);
+}
+
+I) Palindrom (sprawdzanie czy słowo czytane od tyłu jest takie samo):
+static bool CzyPalindrom(string slowo)
+{
+    slowo = slowo.ToLower().Replace(" ", "");
+    int lewy = 0;
+    int prawy = slowo.Length - 1;
+    while (lewy < prawy)
+    {
+        if (slowo[lewy] != slowo[prawy]) return false;
+        lewy++;
+        prawy--;
+    }
+    return true;
+}
+
+J) Zamiana systemu dziesiętnego na binarny (i odwrotnie):
+// Gotowe metody wbudowane w C#:
+string binarnie = Convert.ToString(25, 2);      // wynik: "11001"
+int dziesietnie = Convert.ToInt32("11001", 2);  // wynik: 25
+
+// Ręczna zamiana z dziesiętnego na binarny (pętla):
+static string NaBinarny(int liczba)
+{
+    if (liczba == 0) return "0";
+    string wynik = "";
+    while (liczba > 0)
+    {
+        wynik = (liczba % 2) + wynik;
+        liczba /= 2;
+    }
+    return wynik;
+}
+
+--------------------------------------------------------------------------------
+8. PRZYDATNE METODY LINQ (SZYBKIE OPERACJE NA KOLEKCJACH)
+--------------------------------------------------------------------------------
+Wymaga: using System.Linq;
+
+int[] oceny = { 4, 5, 2, 5, 3, 6 };
+
+int suma = oceny.Sum();                 // suma elementów
+double srednia = oceny.Average();       // średnia arytmetyczna
+int min = oceny.Min();                  // najmniejsza wartość
+int max = oceny.Max();                  // największa wartość
+int ilePiatek = oceny.Count(x => x == 5); // zliczanie spełniających warunek
+int[] pozytywne = oceny.Where(x => x >= 3).ToArray(); // filtrowanie
+int[] posortowane = oceny.OrderBy(x => x).ToArray();  // sortowanie rosnąco
+int[] unikalne = oceny.Distinct().ToArray();          // usunięcie duplikatów
+
+================================================================================

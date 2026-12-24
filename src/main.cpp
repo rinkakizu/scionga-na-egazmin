@@ -145,7 +145,10 @@ std::vector<std::string> szukaj(const std::string& dzial, const fs::path& folder
     nazwa_pliku = "csharp.txt";
   } else if (klucz == "android") {
     nazwa_pliku = "android.txt";
-  } else {
+  } else if (klucz == "c++") {
+    nazwa_pliku = "cpp.txt";
+  }
+  else {
     return {"Nieznany dzial! Wpisz: wpf, angular, c# lub android."};
   }
 
@@ -185,7 +188,7 @@ int main(int argc, char* argv[]) {
 
   std::string doc;
   std::vector<std::string> linie_pliku = {
-      "Wpisz nazwe dzialu (wpf, angular, c#, android) i nacisnij Enter...",
+      "Wpisz nazwe dzialu (wpf, angular, c#, android,c++) i nacisnij Enter...",
       "",
       "Ctrl+F - wyszukiwarka slow kluczowych w otwartym dokumencie."};
 
@@ -258,6 +261,7 @@ int main(int argc, char* argv[]) {
   };
 
   auto nastepny = [&] {
+    
     if (wyniki.empty()) return;
     idx_wyniku = (idx_wyniku + 1) % (int)wyniki.size();
     skocz_do_wyniku();
@@ -365,7 +369,7 @@ auto wykonaj_szukanie_enter = [&] {
 
   auto renderer = Renderer(glowny, [&] {
     Element strona = vbox({
-                         text("scionga documentacji") | bold | color(Color::Cyan),
+                         text("docker") | bold | color(Color::Cyan),
                          separator(),
                          hbox(text("dzial: "), input->Render()),
                          separator(),

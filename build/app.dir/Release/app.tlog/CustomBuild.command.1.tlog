@@ -1,0 +1,10 @@
+^C:\USERS\HARDPC\DESKTOP\SICONGA\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/HARDPC/Desktop/siconga -BC:/Users/HARDPC/Desktop/siconga/build --check-stamp-file C:/Users/HARDPC/Desktop/siconga/build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

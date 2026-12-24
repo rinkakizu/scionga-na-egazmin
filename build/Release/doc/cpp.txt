@@ -1,0 +1,336 @@
+================================================================================
+SPIS TREŚCI - C++ 
+================================================================================
+1. STRUKTURA PROGRAMU I WEJŚCIE / WYJŚCIE (IOSTREAM)
+2. INSTRUKCJE STERUJĄCE I PĘTLE
+3. OPERACJE NA TEKŚCIE (STRING I CCTYPE)
+4. TABLICE, WEKTORY (VECTOR) I LOSOWANIE LICZB
+5. PROGRAMOWANIE OBIEKTOWE (KLASY, KONSTRUKTORY, DZIEDZICZENIE)
+6. OPERACJE NA PLIKACH TEKSTOWYCH (FSTREAM)
+7. KLASYCZNE ALGORYTMY EGZAMINACYJNE (GOTOWE FUNKCJE W C++)
+8. PRZYDATNE FUNKCJE Z BIBLIOTEKI STANDARDOWEJ (<ALGORITHM>, <NUMERIC>)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. STRUKTURA PROGRAMU I WEJŚCIE / WYJŚCIE (IOSTREAM)
+--------------------------------------------------------------------------------
+Klasyczna struktura programu konsolowego w C++:
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <algorithm>
+#include <cstdlib> // rand, srand
+#include <ctime>   // time
+
+using namespace std;
+
+int main()
+{
+    // Polskie znaki w konsoli Windows (opcjonalnie):
+    setlocale(LC_ALL, "polish");
+
+    cout << "Witaj na egzaminie!" << endl;
+
+    return 0;
+}
+
+Podstawowe operacje na konsoli:
+- cout << "tekst" << endl;      -> wypisuje tekst i przechodzi do nowej linii (\n)
+- cout << "tekst";              -> wypisuje tekst bez nowej linii
+- cin >> zmienna;               -> wczytuje wartość (przerywa na spacji!)
+- getline(cin, napis);          -> wczytuje całą linię tekstu (ze spacjami)
+
+WAŻNA PUŁAPKA NA EGZAMINIE (cin + getline):
+Jeśli najpierw użyjesz `cin >> liczba;`, w buforze zostaje znak Enter (\n). 
+Kolejne `getline` wczyta pusty napis! Rozwiązanie: `cin.ignore();`
+
+int wiek;
+string imieNazwisko;
+cout << "Podaj wiek: ";
+cin >> wiek;
+cin.ignore(); // czyszczenie bufora przed getline!
+cout << "Podaj imię i nazwisko: ";
+getline(cin, imieNazwisko);
+
+Konwersja tekstu na liczby i odwrotnie (C++11 i nowsze):
+string tekstLiczba = "123";
+int a = stoi(tekstLiczba);      // string -> int
+double b = stod("12.34");       // string -> double
+string napis = to_string(a);    // liczba -> string
+
+Bezpieczne wczytywanie liczby (odpowiednik TryParse):
+int liczba;
+cout << "Podaj liczbę całkowitą: ";
+while (!(cin >> liczba))
+{
+    cout << "Błąd! Podaj poprawną liczbę: ";
+    cin.clear();            // resetuje flagę błędu strumienia
+    cin.ignore(1000, '\n'); // usuwa błędne znaki z bufora
+}
+
+--------------------------------------------------------------------------------
+2. INSTRUKCJE STERUJĄCE I PĘTLE
+--------------------------------------------------------------------------------
+Instrukcja warunkowa if-else:
+if (x > 0)
+{
+    cout << "Dodatnia" << endl;
+}
+else if (x < 0)
+{
+    cout << "Ujemna" << endl;
+}
+else
+{
+    cout << "Zero" << endl;
+}
+
+Instrukcja wyboru switch:
+switch (wybor)
+{
+    case 1:
+        cout << "Opcja 1" << endl;
+        break;
+    case 2:
+        cout << "Opcja 2" << endl;
+        break;
+    default:
+        cout << "Nieznana opcja" << endl;
+        break;
+}
+
+Pętla for:
+for (int i = 0; i < 10; i++)
+{
+    cout << i << " ";
+}
+
+Pętla while:
+while (warunek)
+{
+    // kod wykonywany dopóki warunek == true
+}
+
+Pętla do-while (świetna do menu i walidacji):
+int n;
+do
+{
+    cout << "Podaj liczbę większą od 0: ";
+    cin >> n;
+} while (n <= 0);
+
+Pętla zakresowa (odpowiednik foreach z C#):
+for (int element : tablica)
+{
+    cout << element << endl;
+}
+
+--------------------------------------------------------------------------------
+3. OPERACJE NA TEKŚCIE (STRING I CCTYPE)
+--------------------------------------------------------------------------------
+Wymaga: #include <string> oraz #include <cctype>
+
+Właściwości i metody klasy string:
+- tekst.length() lub tekst.size()   -> długość napisu (liczba znaków)
+- tekst[i]                          -> dostęp do pojedynczego znaku (typ char)
+- tekst.empty()                     -> zwraca true, jeśli napis jest pusty
+- tekst.find("abc")                 -> indeks pierwszego wystąpienia 
+                                       (zwraca string::npos jeśli brak!)
+- tekst.substr(start, dlugosc)      -> wycina fragment tekstu
+- tekst.replace(start, ile, "nowy") -> zamienia fragment tekstu
+- tekst.erase(start, ile)           -> usuwa fragment tekstu
+- tekst.insert(start, "tekst")      -> wstawia tekst w podane miejsce
+- tekst1 + tekst2                   -> łączenie napisów (konkatenacja)
+
+Sprawdzanie czy tekst zawiera podciąg:
+if (tekst.find("abc") != string::npos)
+{
+    cout << "Znaleziono!" << endl;
+}
+
+Dzielenie tekstu po separatorze (odpowiednik Split z C# - wymaga <sstream>):
+#include <sstream>
+string linia = "Jan;Kowalski;25";
+stringstream ss(linia);
+string fragment;
+vector<string> dane;
+
+while (getline(ss, fragment, ';'))
+{
+    dane.push_back(fragment);
+}
+// dane[0]="Jan", dane[1]="Kowalski", dane[2]="25"
+
+Przydatne funkcje z <cctype> (analiza pojedynczych znaków):
+- isdigit(znak)     -> czy jest cyfrą ('0'-'9')
+- isalpha(znak)     -> czy jest literą
+- isupper(znak)     -> czy jest wielką literą
+- islower(znak)     -> czy jest małą literą
+- isspace(znak)     -> czy jest spacją/tabulatorem
+- toupper(znak)     -> zamienia znak na WIELKĄ literę (zwraca int, rzutuj na char)
+- tolower(znak)     -> zamienia znak na małą literę
+
+Zamiana całego stringa na wielkie litery:
+for (int i = 0; i < tekst.length(); i++)
+{
+    tekst[i] = toupper(tekst[i]);
+}
+
+--------------------------------------------------------------------------------
+4. TABLICE, WEKTORY (VECTOR) I LOSOWANIE LICZB
+--------------------------------------------------------------------------------
+Tablica statyczna jednowymiarowa:
+int tab[5] = { 0 };                     // tablica 5-elementowa wyzerowana
+int liczby[] = { 10, 20, 30, 40, 50 };  // rozmiar ustalany automatycznie
+int dlugosc = sizeof(liczby) / sizeof(liczby[0]); // obliczanie rozmiaru tablicy
+
+Tablica dwuwymiarowa (macierz):
+int macierz[3][4]; // 3 wiersze, 4 kolumny
+
+Tablica dynamiczna (alokacja na stercie - czasem wymagana w zadaniach):
+int n = 10;
+int* dynTab = new int[n];
+// ... użycie tablicy ...
+delete[] dynTab; // OBOWIĄZKOWE zwolnienie pamięci!
+
+Wektor dynamiczny vector<T> (odpowiednik List<T> z C#, wymaga <vector>):
+vector<string> imiona;
+imiona.push_back("Anna");               // dodanie na koniec
+imiona.insert(imiona.begin(), "Piotr"); // wstawienie na początek (indeks 0)
+imiona.pop_back();                      // usunięcie ostatniego elementu
+imiona.erase(imiona.begin() + 1);       // usunięcie elementu o indeksie 1
+int ile = imiona.size();                // liczba elementów
+imiona.clear();                         // wyczyszczenie wektora
+
+Generowanie liczb pseudolosowych (klasyczne C/C++):
+#include <cstdlib>
+#include <ctime>
+
+// W funkcji main() WYWOŁAJ TYLKO RAZ:
+srand(time(NULL));
+
+int los1 = rand();              // od 0 do RAND_MAX
+int los2 = rand() % 10;         // od 0 do 9
+int kostka = rand() % 6 + 1;    // od 1 do 6 (wzór: rand() % ile + min)
+
+--------------------------------------------------------------------------------
+5. PROGRAMOWANIE OBIEKTOWE (KLASY, KONSTRUKTORY, DZIEDZICZENIE)
+--------------------------------------------------------------------------------
+Na egzaminie INF.04 w C++ często trzeba napisać klasę z polami prywatnymi lub
+chronionymi (protected), konstruktorami (bezparametrowym, parametrowym i 
+kopiującym) oraz metodami. Pamiętaj o średniku `};` na końcu klasy!
+
+Przykład kompletnej klasy zgodnej z wymaganiami CKE:
+class Osoba
+{
+private:
+    int id;
+    string imie;
+
+public:
+    // Pole statyczne (deklaracja w klasie)
+    static int licznikInstancji;
+
+    // Gettery i Settery
+    int getId() { return id; }
+    void setId(int noweId) { id = noweId; }
+
+    // Konstruktor bezparametrowy
+    Osoba()
+    {
+        id = 0;
+        imie = "";
+        licznikInstancji++;
+    }
+
+    // Konstruktor parametrowy
+    Osoba(int id, string imie)
+    {
+        this->id = id;
+        this->imie = imie;
+        licznikInstancji++;
+    }
+
+    // Konstruktor kopiujący (BARDZO CZĘSTY NA INF.04!)
+    Osoba(const Osoba& innaOsoba)
+    {
+        this->id = innaOsoba.id;
+        this->imie = innaOsoba.imie;
+        licznikInstancji++;
+    }
+
+    // Destruktor (opcjonalny, przydatny przy tablicach dynamicznych)
+    ~Osoba()
+    {
+        // kod sprzątający
+    }
+
+    // Metoda klasy
+    void wypiszDane(string argument)
+    {
+        if (imie.empty())
+        {
+            cout << "Brak danych" << endl;
+        }
+        else
+        {
+            cout << "Cześć " << argument << ", mam na imię " << imie << endl;
+        }
+    }
+}; // <-- PAMIĘTAJ O ŚREDNIKU!
+
+// Inicjalizacja pola statycznego POZA klasą (obowiązkowe w C++!):
+int Osoba::licznikInstancji = 0;
+
+Dziedziczenie i polimorfizm:
+class Zwierze
+{
+protected:
+    string nazwa; // dostępne w klasie bazowej i pochodnych
+public:
+    virtual void dajGlos() { cout << "..." << endl; }
+};
+
+class Pies : public Zwierze
+{
+public:
+    Pies(string nazwa) { this->nazwa = nazwa; }
+    void dajGlos() override { cout << "Hau!" << endl; }
+};
+
+--------------------------------------------------------------------------------
+6. OPERACJE NA PLIKACH TEKSTOWYCH (FSTREAM)
+--------------------------------------------------------------------------------
+Wymaga: #include <fstream>
+
+Odczyt pliku linia po linii (NAJCZĘSTSZE NA EGZAMINIE):
+ifstream plikWejsciowy("dane.txt");
+if (plikWejsciowy.is_open())
+{
+    string linia;
+    while (getline(plikWejsciowy, linia))
+    {
+        cout << linia << endl;
+    }
+    plikWejsciowy.close();
+}
+else
+{
+    cout << "Nie udało się otworzyć pliku!" << endl;
+}
+
+Odczyt słowo po słowie / liczba po liczbie (gdy dane oddzielone spacją/enterem):
+ifstream plik("liczby.txt");
+int liczba;
+while (plik >> liczba)
+{
+    cout << liczba << " ";
+}
+plik.close();
+
+Zapis do pliku (nadpisanie zawartości):
+ofstream plikWyjsciowy("wynik.txt");
+if (plikWyjsciowy.is_open())
+{
